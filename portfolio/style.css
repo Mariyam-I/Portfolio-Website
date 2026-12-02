@@ -438,11 +438,6 @@ section {
   margin-bottom: var(--space-xs);
 }
 
-.timeline-content .verify {
-  font-size: 0.9rem;
-  color: #79c0ff; /* Subtle blue for IDs */
-}
-
 .timeline-content .points {
   list-style: none;
   color: var(--gray);
