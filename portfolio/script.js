@@ -1,53 +1,81 @@
-// ============================================================
-// MODERN PORTFOLIO JS (Reveal, Smooth Scroll, & Typing)
-// ============================================================
+const menuButton = document.querySelector(".menu-toggle");
+const navbar = document.querySelector(".navbar");
 
-// 1. Intersection Observer for Scroll Animations
-const observerOptions = {
-  threshold: 0.1, // Triggers when 10% of element is visible
-};
-
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add("active"); // Add active class to reveal
-    }
+if (menuButton && navbar) {
+  menuButton.addEventListener("click", () => {
+    const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+    menuButton.setAttribute("aria-expanded", String(!isOpen));
+    menuButton.setAttribute(
+      "aria-label",
+      isOpen ? "Open navigation menu" : "Close navigation menu",
+    );
+    navbar.classList.toggle("menu-open", !isOpen);
   });
-}, observerOptions);
 
-document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
-
-// 2. Smooth Scrolling for anchor links
-document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-  anchor.addEventListener("click", function (e) {
-    e.preventDefault();
-    const target = document.querySelector(this.getAttribute("href"));
-    if (target) {
-      target.scrollIntoView({
-        behavior: "smooth",
-      });
-    }
+  document.querySelectorAll(".nav-links a").forEach((link) => {
+    link.addEventListener("click", () => {
+      navbar.classList.remove("menu-open");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-label", "Open navigation menu");
+    });
   });
-});
-
-// 3. Dynamic Typing Effect for Hero Subtitle
-const typingTarget = document.querySelector(".hero-content p");
-const textToType =
-  "Trained Java Full Stack Developer | Bridging Backend Logic with Frontend Creativity";
-let charIndex = 0;
-
-function typeWriter() {
-  if (charIndex < textToType.length) {
-    typingTarget.textContent += textToType.charAt(charIndex);
-    charIndex++;
-    setTimeout(typeWriter, 45); // Adjust speed (ms) here
-  }
 }
 
-// Start typing after a short delay once the window loads
-window.addEventListener("DOMContentLoaded", () => {
-  if (typingTarget) {
-    typingTarget.textContent = ""; // Clear existing static text
-    setTimeout(typeWriter, 500); // Initial delay before typing starts
-  }
+const revealItems = document.querySelectorAll(".reveal");
+if ("IntersectionObserver" in window) {
+  const revealObserver = new IntersectionObserver(
+    (entries, observer) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("active");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.08 },
+  );
+  revealItems.forEach((item) => revealObserver.observe(item));
+} else {
+  revealItems.forEach((item) => item.classList.add("active"));
+}
+
+const profilePhoto = document.querySelector(".profile-pic");
+if (profilePhoto) {
+  profilePhoto.addEventListener(
+    "error",
+    () => {
+      profilePhoto.hidden = true;
+      profilePhoto
+        .closest(".about-img-wrapper")
+        ?.classList.add("profile-fallback");
+    },
+    { once: true },
+  );
+}
+
+document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+  anchor.addEventListener("click", (event) => {
+    const target = document.querySelector(anchor.getAttribute("href"));
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 });
+
+const typingTarget = document.querySelector(".hero-content p");
+const fullSubtitle =
+  "Trained Java Full Stack Developer | Bridging Backend Logic with Frontend Creativity";
+if (
+  typingTarget &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
+  typingTarget.textContent = "";
+  let index = 0;
+  const typeNext = () => {
+    if (index < fullSubtitle.length) {
+      typingTarget.textContent += fullSubtitle[index++];
+      window.setTimeout(typeNext, 32);
+    }
+  };
+  window.setTimeout(typeNext, 300);
+}
